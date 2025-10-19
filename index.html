@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Diwali Greeting</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background: linear-gradient(135deg, #1a1a3e 0%, #2d1b69 50%, #0f0c29 100%);
+            color: #fff;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            overflow-x: hidden;
+            position: relative;
+        }
+        
+        /* Welcome Screen Styles */
+        .welcome-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            background: linear-gradient(135deg, #1a1a3e 0%, #2d1b69 50%, #0f0c29 100%);
+            transition: opacity 1s ease-out, transform 1s ease-out;
+        }
+        
+        .welcome-screen.hidden {
+            opacity: 0;
+            transform: scale(1.1);
+            pointer-events: none;
+        }
+        
+        .welcome-heading {
+            font-size: 3.5rem;
+            font-weight: bold;
+            text-align: center;
+            margin-bottom: 40px;
+            color: #ffd700;
+            text-shadow: 0 0 20px rgba(255, 215, 0, 0.7);
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        
+        .enter-button {
+            background: linear-gradient(135deg, #ff9a00 0%, #ff5e00 100%);
+            color: white;
+            border: none;
+            padding: 20px 40px;
+            font-size: 1.5rem;
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 5px 20px rgba(255, 94, 0, 0.4);
+            transition: transform 0.3s, box-shadow 0.3s;
+            position: relative;
+            overflow: hidden;
+            animation: glow 2s infinite alternate;
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        @keyframes glow {
+            from { box-shadow: 0 5px 20px rgba(255, 94, 0, 0.4), 0 0 20px rgba(255, 215, 0, 0.5); }
+            to { box-shadow: 0 5px 25px rgba(255, 94, 0, 0.6), 0 0 30px rgba(255, 215, 0, 0.7); }
+        }
+        
+        .enter-button:before {
+            content: "";
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+        
+        .enter-button:active:before {
+            width: 300px;
+            height: 300px;
+        }
+        
+        .enter-button:active {
+            transform: scale(0.95);
+        }
+        
+        .enter-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(255, 94, 0, 0.5);
+        }
+        
+        .sparkle {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background: radial-gradient(circle, #fff 0%, rgba(255,255,255,0) 70%);
+            border-radius: 50%;
+            animation: sparkle 2s linear infinite;
+        }
+        
+        @keyframes sparkle {
+            0% { transform: scale(0) rotate(0deg); opacity: 0; }
+            50% { opacity: 1; }
+            100% { transform: scale(1.5) rotate(180deg); opacity: 0; }
+        }
+        
+        /* Main Content Styles (Initially Hidden) */
+        .main-content {
+            opacity: 0;
+            transition: opacity 1s ease-in;
+            width: 100%;
+            max-width: 500px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .main-content.visible {
+            opacity: 1;
+        }
+        
+        #fireworks-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+        
+        .content-container {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .heading {
+            font-size: 2.8rem;
+            font-weight: bold;
+            text-align: center;
+            margin: 20px 0;
+            color: #ffd700;
+            text-shadow: 0 0 15px rgba(255, 215, 0, 0.7);
+            animation: glow 2s ease-in-out infinite alternate;
+            line-height: 1.2;
+        }
+        
+        @keyframes glow {
+            from { text-shadow: 0 0 15px rgba(255, 215, 0, 0.7); }
+            to { text-shadow: 0 0 25px rgba(255, 215, 0, 0.9), 0 0 35px rgba(255, 165, 0, 0.7); }
+        }
+        
+        .image-container {
+            position: relative;
+            width: 92%;
+            max-width: 450px;
+            margin: 10px 0 20px;
+        }
+        
+        .laxmi-image {
+            width: 100%;
+            height: auto;
+            border-radius: 10px;
+            box-shadow: 0 5px 25px rgba(0, 0, 0, 0.5);
+        }
+        
+        .message {
+            font-size: 1.2rem;
+            text-align: center;
+            margin: 15px 0;
+            color: #fff;
+        }
+        
+        .subline {
+            font-size: 0.9rem;
+            text-align: center;
+            margin-bottom: 20px;
+            color: rgba(255, 255, 255, 0.8);
+        }
+        
+        .input-container {
+            width: 100%;
+            margin: 20px 0;
+        }
+        
+        .name-input {
+            width: 100%;
+            padding: 15px;
+            font-size: 1.1rem;
+            border-radius: 8px;
+            border: none;
+            background: rgba(255, 255, 255, 0.9);
+            color: #333;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        
+        .name-input:focus {
+            outline: none;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+        }
+        
+        .share-button {
+            background: linear-gradient(135deg, #ff9a00 0%, #ff5e00 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(255, 94, 0, 0.4);
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin: 15px 0;
+            position: relative;
+            overflow: hidden;
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        .share-button:before {
+            content: "";
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+        
+        .share-button:active:before {
+            width: 300px;
+            height: 300px;
+        }
+        
+        .share-button:active {
+            transform: scale(0.98);
+        }
+        
+        .share-note {
+            font-size: 0.85rem;
+            text-align: center;
+            color: rgba(255, 255, 255, 0.7);
+            margin-top: 5px;
+        }
+        
+        .toast {
+            position: fixed;
+            bottom: 50px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: rgba(0, 0, 0, 0.8);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 30px;
+            font-size: 1rem;
+            opacity: 0;
+            transition: transform 0.3s, opacity 0.3s;
+            z-index: 1000;
+        }
+        
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+        }
+        
+        .sound-control {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            cursor: pointer;
+            z-index: 100;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+            transition: transform 0.2s, background 0.2s;
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        .sound-control:hover {
+            transform: scale(1.1);
+            background: rgba(255, 255, 255, 0.3);
+        }
+        
+        .music-control {
+            position: fixed;
+            bottom: 80px;
+            right: 20px;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: rgba(255, 215, 0, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            cursor: pointer;
+            z-index: 100;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+            transition: transform 0.2s, background 0.2s;
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        .music-control:hover {
+            transform: scale(1.1);
+            background: rgba(255, 215, 0, 0.3);
+        }
+        
+        .copy-button {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            padding: 10px 20px;
+            font-size: 0.9rem;
+            border-radius: 20px;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: background 0.2s;
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        .copy-button:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+        
+        @media (min-width: 768px) {
+            .content-container {
+                max-width: 600px;
+            }
+            
+            .heading {
+                font-size: 3.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Welcome Screen -->
+    <div class="welcome-screen" id="welcome-screen">
+        <!-- Add sparkles around the button -->
+        <div class="sparkle" style="top: 20%; left: 10%;"></div>
+        <div class="sparkle" style="top: 30%; right: 15%; animation-delay: 0.5s;"></div>
+        <div class="sparkle" style="bottom: 25%; left: 12%; animation-delay: 1s;"></div>
+        <div class="sparkle" style="bottom: 35%; right: 8%; animation-delay: 1.5s;"></div>
+        
+        <h1 class="welcome-heading">हैप्पी दीवाली</h1>
+        <button id="enter-button" class="enter-button">Enter Celebration</button>
+    </div>
+    
+    <!-- Main Content (Initially Hidden) -->
+    <div class="main-content" id="main-content">
+        <canvas id="fireworks-canvas"></canvas>
+        
+        <div class="content-container">
+            <h1 class="heading">हैप्पी दीवाली</h1>
+            
+            <div class="image-container">
+                <!-- Add sparkles around the image -->
+                <div class="sparkle" style="top: 10%; left: 5%;"></div>
+                <div class="sparkle" style="top: 20%; right: 10%; animation-delay: 0.5s;"></div>
+                <div class="sparkle" style="bottom: 15%; left: 8%; animation-delay: 1s;"></div>
+                <div class="sparkle" style="bottom: 25%; right: 5%; animation-delay: 1.5s;"></div>
+                
+                <img src="laxmi.gif" alt="Laxmi" class="laxmi-image">
+            </div>
+            
+            <p class="message">आपको Happy Diwali — शुभकामनाएँ!</p>
+            <p class="subline">(This greeting will be sent as '<span id="sender-preview">Rahul</span> की तरफ़ से' when shared.)</p>
+            
+            <div class="input-container">
+                <input type="text" id="sender-name" class="name-input" placeholder="आपका नाम लिखें (e.g. Rahul)" value="Rahul" aria-label="Enter your name">
+            </div>
+            
+            <button id="share-button" class="share-button" aria-label="Share greeting">Share</button>
+            <p class="share-note">Tap to send via WhatsApp or use your phone's share sheet</p>
+            
+            <button id="copy-button" class="copy-button">Copy Link</button>
+        </div>
+        
+        <div id="sound-control" class="sound-control">🔊</div>
+        <div id="music-control" class="music-control">🎵</div>
+        
+        <div id="toast" class="toast"></div>
+    </div>
+    
+    <!-- Audio element for firework sound effect -->
+    <audio id="fireworks-sound" preload="auto" loop="false">
+        <!-- To use audio, place fireworks.mp3 in the same folder as this HTML file -->
+        <source src="fireworks.mp3" type="audio/mpeg">
+        Your browser does not support the audio element.
+    </audio>
+    
+    <!-- Audio element for background music -->
+    <audio id="background-music" preload="auto" loop="true">
+        <!-- To use audio, place laxmi.mp3 in the same folder as this HTML file -->
+        <source src="laxmi.mp3" type="audio/mpeg">
+        Your browser does not support the audio element.
+    </audio>
+    
+    <script>
+        // Wait for DOM to be fully loaded
+        document.addEventListener('DOMContentLoaded', function() {
+            // Welcome screen functionality
+            const welcomeScreen = document.getElementById('welcome-screen');
+            const mainContent = document.getElementById('main-content');
+            const enterButton = document.getElementById('enter-button');
+            const fireworksSound = document.getElementById('fireworks-sound');
+            const backgroundMusic = document.getElementById('background-music');
+            
+            // Debug: Check if elements are found
+            console.log('Welcome screen:', welcomeScreen);
+            console.log('Main content:', mainContent);
+            console.log('Enter button:', enterButton);
+            
+            // When enter button is clicked
+            enterButton.addEventListener('click', function(e) {
+                e.preventDefault();
+                console.log('Enter button clicked!');
+                
+                // Add immediate visual feedback
+                enterButton.style.transform = 'scale(0.95)';
+                setTimeout(() => {
+                    enterButton.style.transform = '';
+                }, 200);
+                
+                // Hide welcome screen with animation
+                welcomeScreen.classList.add('hidden');
+                
+                // Show main content with animation
+                setTimeout(() => {
+                    mainContent.classList.add('visible');
+                    // Start fireworks animation
+                    initFireworks();
+                    // Start both audio files
+                    startAudio();
+                }, 500);
+                
+                // Remove welcome screen from DOM after animation completes
+                setTimeout(() => {
+                    welcomeScreen.style.display = 'none';
+                }, 1500);
+            });
+            
+            // Also handle touch events for mobile
+            enterButton.addEventListener('touchstart', function(e) {
+                e.preventDefault();
+                console.log('Touch started on enter button');
+                enterButton.click();
+            });
+            
+            // Function to start audio playback
+            function startAudio() {
+                // Play background music
+                backgroundMusic.play().then(() => {
+                    console.log("Background music started");
+                    musicControl.textContent = '🔇'; // Show muted icon when playing
+                }).catch(e => {
+                    console.log("Background music play failed:", e);
+                    musicControl.textContent = '🎵'; // Show music icon when not playing
+                });
+                
+                // Set up for firework sounds
+                fireworksSoundPlayed = true;
+                soundControl.style.display = 'none';
+            }
+            
+            // Fireworks animation
+            let fireworksInitialized = false;
+            
+            function initFireworks() {
+                if (fireworksInitialized) return;
+                fireworksInitialized = true;
+                
+                const canvas = document.getElementById('fireworks-canvas');
+                const ctx = canvas.getContext('2d');
+                
+                function resizeCanvas() {
+                    canvas.width = window.innerWidth;
+                    canvas.height = window.innerHeight;
+                }
+                
+                window.addEventListener('resize', resizeCanvas);
+                resizeCanvas();
+                
+                // Particle class for fireworks
+                class Particle {
+                    constructor(x, y, color, velocity) {
+                        this.x = x;
+                        this.y = y;
+                        this.color = color;
+                        this.velocity = velocity;
+                        this.opacity = 1;
+                        this.decay = Math.random() * 0.015 + 0.005;
+                    }
+                    
+                    update() {
+                        this.velocity.x *= 0.99;
+                        this.velocity.y *= 0.99;
+                        this.velocity.y += 0.05;
+                        this.x += this.velocity.x;
+                        this.y += this.velocity.y;
+                        this.opacity -= this.decay;
+                    }
+                    
+                    draw() {
+                        ctx.save();
+                        ctx.globalAlpha = this.opacity;
+                        ctx.fillStyle = this.color;
+                        ctx.beginPath();
+                        ctx.arc(this.x, this.y, 2, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.restore();
+                    }
+                }
+                
+                // Firework class
+                class Firework {
+                    constructor(x, y) {
+                        this.x = x;
+                        this.y = y;
+                        this.particles = [];
+                        this.exploded = false;
+                        this.velocity = {
+                            x: (Math.random() - 0.5) * 2,
+                            y: -Math.random() * 12 - 8
+                        };
+                        this.trail = [];
+                        this.trailLength = 5;
+                    }
+                    
+                    update() {
+                        if (!this.exploded) {
+                            this.velocity.y += 0.15;
+                            this.x += this.velocity.x;
+                            this.y += this.velocity.y;
+                            
+                            this.trail.push({ x: this.x, y: this.y });
+                            if (this.trail.length > this.trailLength) {
+                                this.trail.shift();
+                            }
+                            
+                            if (this.velocity.y >= 0) {
+                                this.explode();
+                            }
+                        } else {
+                            this.particles.forEach((particle, index) => {
+                                particle.update();
+                                if (particle.opacity <= 0) {
+                                    this.particles.splice(index, 1);
+                                }
+                            });
+                        }
+                    }
+                    
+                    explode() {
+                        this.exploded = true;
+                        const colors = ['#ff9a00', '#ff5e00', '#ffd700', '#ffcc00', '#ffaa00'];
+                        const particleCount = Math.random() * 50 + 50;
+                        
+                        for (let i = 0; i < particleCount; i++) {
+                            const angle = (Math.PI * 2) * (i / particleCount);
+                            const velocity = Math.random() * 4 + 1;
+                            const color = colors[Math.floor(Math.random() * colors.length)];
+                            
+                            this.particles.push(new Particle(
+                                this.x,
+                                this.y,
+                                color,
+                                {
+                                    x: Math.cos(angle) * velocity,
+                                    y: Math.sin(angle) * velocity
+                                }
+                            ));
+                        }
+                        
+                        // Play firework sound when a firework explodes
+                        if (fireworksSoundPlayed) {
+                            playFireworksSound();
+                        }
+                    }
+                    
+                    draw() {
+                        if (!this.exploded) {
+                            ctx.fillStyle = '#ffffff';
+                            ctx.beginPath();
+                            ctx.arc(this.x, this.y, 2, 0, Math.PI * 2);
+                            ctx.fill();
+                            
+                            // Draw trail
+                            ctx.strokeStyle = 'rgba(255, 255, 255, 0.3)';
+                            ctx.lineWidth = 1;
+                            ctx.beginPath();
+                            this.trail.forEach((point, index) => {
+                                if (index === 0) {
+                                    ctx.moveTo(point.x, point.y);
+                                } else {
+                                    ctx.lineTo(point.x, point.y);
+                                }
+                            });
+                            ctx.stroke();
+                        } else {
+                            this.particles.forEach(particle => particle.draw());
+                        }
+                    }
+                }
+                
+                const fireworks = [];
+                
+                function animateFireworks() {
+                    ctx.fillStyle = 'rgba(26, 26, 62, 0.1)';
+                    ctx.fillRect(0, 0, canvas.width, canvas.height);
+                    
+                    if (Math.random() < 0.03) {
+                        fireworks.push(new Firework(
+                            Math.random() * canvas.width,
+                            canvas.height
+                        ));
+                    }
+                    
+                    fireworks.forEach((firework, index) => {
+                        firework.update();
+                        firework.draw();
+                        
+                        if (firework.exploded && firework.particles.length === 0) {
+                            fireworks.splice(index, 1);
+                        }
+                    });
+                    
+                    requestAnimationFrame(animateFireworks);
+                }
+                
+                animateFireworks();
+            }
+            
+            // Sound controls
+            const soundControl = document.getElementById('sound-control');
+            const musicControl = document.getElementById('music-control');
+            
+            let fireworksSoundPlayed = false;
+            let backgroundMusicPlayed = false;
+            let fireworksSoundEnabled = true;
+            let backgroundMusicEnabled = true;
+            
+            // Function to play firework sound
+            function playFireworksSound() {
+                if (fireworksSoundEnabled) {
+                    // Reset and play
+                    fireworksSound.currentTime = 0;
+                    fireworksSound.play().catch(e => console.log("Fireworks sound play failed:", e));
+                }
+            }
+            
+            // Firework sound control
+            soundControl.addEventListener('click', () => {
+                if (!fireworksSoundPlayed) {
+                    // First time user interaction
+                    fireworksSound.play().then(() => {
+                        fireworksSoundPlayed = true;
+                        fireworksSound.pause(); // Pause immediately, we'll play it on explosions
+                        soundControl.style.display = 'none';
+                        showToast('Fireworks sound enabled! 🎆');
+                    }).catch(() => {
+                        showToast('Could not enable fireworks sound');
+                    });
+                } else {
+                    // Toggle sound on/off
+                    fireworksSoundEnabled = !fireworksSoundEnabled;
+                    soundControl.textContent = fireworksSoundEnabled ? '🔊' : '🔇';
+                    showToast(fireworksSoundEnabled ? 'Fireworks sound enabled! 🎆' : 'Fireworks sound muted');
+                }
+            });
+            
+            // Background music control
+            musicControl.addEventListener('click', () => {
+                if (!backgroundMusicPlayed) {
+                    // First time user interaction
+                    backgroundMusic.play().then(() => {
+                        backgroundMusicPlayed = true;
+                        musicControl.textContent = '🔇'; // Show muted icon when playing
+                        showToast('Background music playing! 🎵');
+                    }).catch(() => {
+                        showToast('Could not play background music');
+                    });
+                } else {
+                    // Toggle music on/off
+                    if (backgroundMusicEnabled) {
+                        backgroundMusic.pause();
+                        musicControl.textContent = '🎵'; // Show music icon when not playing
+                        showToast('Background music paused');
+                    } else {
+                        backgroundMusic.play().then(() => {
+                            musicControl.textContent = '🔇'; // Show muted icon when playing
+                            showToast('Background music playing! 🎵');
+                        }).catch(() => {
+                            showToast('Could not play background music');
+                        });
+                    }
+                    backgroundMusicEnabled = !backgroundMusicEnabled;
+                }
+            });
+            
+            // Input and share functionality
+            const senderNameInput = document.getElementById('sender-name');
+            const senderPreview = document.getElementById('sender-preview');
+            const shareButton = document.getElementById('share-button');
+            const copyButton = document.getElementById('copy-button');
+            const toast = document.getElementById('toast');
+            
+            // Update preview when name changes
+            senderNameInput.addEventListener('input', () => {
+                const name = senderNameInput.value || 'Rahul';
+                senderPreview.textContent = name;
+            });
+            
+            // Show toast message
+            function showToast(message) {
+                toast.textContent = message;
+                toast.classList.add('show');
+                
+                setTimeout(() => {
+                    toast.classList.remove('show');
+                }, 3000);
+            }
+            
+            // Share functionality
+            shareButton.addEventListener('click', () => {
+                const senderName = senderNameInput.value || 'Rahul';
+                
+                const message = `${senderName} की तरफ़ से — हैप्पी दीवाली! 🪔✨\nWarm wishes and light. From ${senderName}.`;
+                
+                // Pulse the image
+                const image = document.querySelector('.laxmi-image');
+                image.style.transform = 'scale(1.05)';
+                setTimeout(() => {
+                    image.style.transform = 'scale(1)';
+                }, 300);
+                
+                // Try native share first
+                if (navigator.share) {
+                    navigator.share({
+                        title: 'Diwali Greeting',
+                        text: message
+                    }).then(() => {
+                        showToast('Shared! 🎉');
+                    }).catch(() => {
+                        // Share was cancelled or failed
+                        shareViaWhatsApp(message);
+                    });
+                } else {
+                    // Fallback to WhatsApp
+                    shareViaWhatsApp(message);
+                }
+            });
+            
+            function shareViaWhatsApp(message) {
+                const encodedMessage = encodeURIComponent(message);
+                const whatsappUrl = `https://wa.me/?text=${encodedMessage}`;
+                
+                // Try to open WhatsApp
+                window.open(whatsappUrl, '_blank');
+                
+                // Copy to clipboard as fallback
+                copyToClipboard(message);
+                showToast('Opening WhatsApp... Message copied as backup');
+            }
+            
+            function copyToClipboard(text) {
+                if (navigator.clipboard) {
+                    navigator.clipboard.writeText(text).catch(() => {
+                        // Fallback for older browsers
+                        const textArea = document.createElement('textarea');
+                        textArea.value = text;
+                        document.body.appendChild(textArea);
+                        textArea.focus();
+                        textArea.select();
+                        document.execCommand('copy');
+                        document.body.removeChild(textArea);
+                    });
+                }
+            }
+            
+            // Copy link functionality
+            copyButton.addEventListener('click', () => {
+                const pageUrl = window.location.href;
+                copyToClipboard(pageUrl);
+                showToast('Link copied! 📋');
+            });
+        });
+    </script>
+</body>
+</html>
